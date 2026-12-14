@@ -36,6 +36,8 @@ function newCreaks(){creakSteps.length=0;if(!C.stairs.length){const r=C.creakRan
 function floorY(px){for(const q of C.stairs){if(px>=q.x0&&px<=q.x1)return q.ya+(q.yb-q.ya)*(px-q.x0)/(q.x1-q.x0)}let b=C.segs[0],bd=1e9;for(const g of C.segs){const d=px<g.x0?g.x0-px:px>g.x1?px-g.x1:0;if(d<bd){bd=d;b=g}}return b.y}
 function inMon(){return mon&&Math.abs(floorY(P.x)-floorY(mon.x))<40&&P.x>C.mr.r0-80&&P.x<C.mr.r1+80}
 const FAMDEF={mom:{c:'#b04a6a',w:.55,lo:0,hi:.6,name:'母',x:265},bro:{c:'#4a7ab0',w:.35,lo:.4,hi:1,name:'兄',x:395,toilet:1},sister:{c:'#d07ab0',w:.4,lo:.2,hi:.8,name:'姉',x:395},grandpa:{c:'#7a8a6a',w:.3,lo:.5,hi:1,name:'祖父',x:390,toilet:1},grandma:{c:'#a09070',w:.45,lo:.1,hi:.7,name:'祖母',x:730}};
+const QS=new URLSearchParams(location.search),PROMO=QS.get('promo')==='1',ZOOM=+(QS.get('z')||1.5);
+function camTx(){return Math.min(0,Math.max(W-W*ZOOM,W/2-P.x*ZOOM))}function camTy(){return Math.min(0,Math.max(H-H*ZOOM,H*.62-(floorY(P.x)-30)*ZOOM))}
 let st='title',t=0,P,meter,carry,pud,hold,tween,fam,mon,over,banner,lightsOn,battery,ripples,swapped,sw;
 function init(){C=STAGES[S];GOALX=C.goal;HOMEX=C.home;GS=Math.sign(C.goal-C.home);newCreaks();t=0;P={x:HOMEX,still:0,hidden:false,face:1,pl:false,warp:null};meter=0;carry=false;pud=1;hold=0;tween=null;banner=2.6;over=null;ripples=[];swapped=false;sw=0;
  lightsOn=C.lights==='on';battery=1;
@@ -186,20 +188,20 @@ const FAILMSG=['崩れた…','アイスが溶けた…','崩れた…','プシ�
 function draw(){
  x.save();x.clearRect(0,0,W,H);
  if(st==='over'&&over.t<.9&&over.who){face(over.who);x.restore();return}
- drawHouse();for(const f of fam)drawFam(f);drawMon();drawPlayer();
+ const ctx_=(fn)=>{x.save();x.translate(camTx(),camTy());x.scale(ZOOM,ZOOM);fn();x.restore()};
+ ctx_(()=>{drawHouse();for(const f of fam)drawFam(f);drawMon();drawPlayer();if(st==='play'){for(const r of ripples){x.strokeStyle='rgba(180,220,255,'+Math.max(0,r.a)+')';x.lineWidth=2;x.beginPath();x.ellipse(r.x,r.y,r.r,r.r*.35,0,0,7);x.stroke()}}});
  if(st==='play'){
   const dark=C.lights==='dark'&&!lightsOn;
-  const R=dark?(battery>0?150:30):330;const py=floorY(P.x)-30;
-  const g=x.createRadialGradient(P.x,py,R*.2,P.x,py,R);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,dark?'rgba(0,0,6,.97)':'rgba(0,0,10,.82)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const R=(dark?(battery>0?150:30):330)*ZOOM;const sx_=P.x*ZOOM+camTx(),py=(floorY(P.x)-30)*ZOOM+camTy();
+  const g=x.createRadialGradient(sx_,py,R*.2,sx_,py,R);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,dark?'rgba(0,0,6,.97)':(PROMO?'rgba(0,0,10,.5)':'rgba(0,0,10,.82)'));x.fillStyle=g;x.fillRect(0,0,W,H);
   if(dark&&battery<=0){x.fillStyle='#fff';x.font='bold 18px sans-serif';x.textAlign='center';x.fillText('電池切れ… 足音の波紋だけが頼り',W/2,500)}
-  for(const r of ripples){x.strokeStyle='rgba(180,220,255,'+Math.max(0,r.a)+')';x.lineWidth=2;x.beginPath();x.ellipse(r.x,r.y,r.r,r.r*.35,0,0,7);x.stroke()}
-  if(dark)drawMon();}
+  if(dark)ctx_(()=>drawMon());}
  x.fillStyle='#222';x.fillRect(16,16,220,16);x.fillStyle=meter>.8?'#f55':meter>.5?'#fa3':'#5c8';x.fillRect(16,16,220*Math.min(1,meter),16);x.fillStyle='#fff';x.font='bold 16px sans-serif';x.textAlign='left';x.fillText('足音',244,30);
  if(carry){x.fillStyle='#222';x.fillRect(16,40,220,12);x.fillStyle='#ffd34e';x.fillRect(16,40,220*Math.max(0,pud),12);x.fillStyle='#fff';x.fillText(S===3?'炭酸':STAGES[S].n,244,51)}
  if(C.lights==='dark'){x.fillStyle='#222';x.fillRect(16,60,110,10);x.fillStyle='#ffd34e';x.fillRect(16,60,110*battery,10);x.fillStyle='#fff';x.font='12px sans-serif';x.fillText('懐中電灯'+(lightsOn?'（電気つき：音が響く）':''),132,69)}
  x.fillStyle='#ddd';x.font='bold 17px sans-serif';x.textAlign='right';x.fillText(carry?'自分の部屋へ戻れ':'目当て：'+STAGES[S].n,W-16,29);x.font='15px sans-serif';x.fillText(STAGES[S].snack,W-16,50);
- if(st==='play'){x.fillStyle='rgba(255,255,255,.3)';x.font='bold 20px sans-serif';x.textAlign='left';x.fillText('◀ 左を押す',16,H-14);x.textAlign='right';x.fillText('右を押す ▶',W-16,H-14)}
- if(S===0&&st==='play'&&t>2.6&&t<22){x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,468,W,60);x.fillStyle='#fff';x.font='bold 20px sans-serif';x.textAlign='center';x.fillText('画面の右／左を押して、はなすとその方向へ一歩（←→キーも可）。長く押すほど大股',W/2,490);x.fillText('基本は忍び足。起きられたら押しっぱなしでダッシュ（速いが超うるさい）／隠れ場所・扉も使える',W/2,516)}
+ if(st==='play'&&!PROMO){x.fillStyle='rgba(255,255,255,.3)';x.font='bold 20px sans-serif';x.textAlign='left';x.fillText('◀ 左を押す',16,H-14);x.textAlign='right';x.fillText('右を押す ▶',W-16,H-14)}
+ if(S===0&&st==='play'&&t>2.6&&t<22&&!PROMO){x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,468,W,60);x.fillStyle='#fff';x.font='bold 20px sans-serif';x.textAlign='center';x.fillText('画面の右／左を押して、はなすとその方向へ一歩（←→キーも可）。長く押すほど大股',W/2,490);x.fillText('基本は忍び足。起きられたら押しっぱなしでダッシュ（速いが超うるさい）／隠れ場所・扉も使える',W/2,516)}
  if(banner>0&&st==='play'){x.fillStyle='rgba(0,0,0,'+Math.min(.85,banner)+')';x.fillRect(0,190,W,140);x.fillStyle='#fff';x.textAlign='center';x.font='bold 36px sans-serif';x.fillText('STAGE '+(S+1)+'　'+C.title,W/2,250);x.font='bold 28px sans-serif';x.fillText('今夜は'+STAGES[S].n+'…',W/2,300)}
  if(sw>0&&st==='play'){x.fillStyle='rgba(120,0,0,.8)';x.fillRect(0,430,W,50);x.fillStyle='#fff';x.font='bold 24px sans-serif';x.textAlign='center';x.fillText('部屋が入れ替わっている！',W/2,464)}
  if(st==='play'){if(flash>0){x.fillStyle='rgba(255,255,255,'+flash+')';x.fillRect(0,0,W,H)}if(danger>.55){x.fillStyle='rgba(180,0,0,'+((danger-.55)*.35*(.6+.4*Math.sin(t*9)))+')';x.fillRect(0,0,W,H)}}
