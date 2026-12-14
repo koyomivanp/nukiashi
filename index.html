@@ -136,7 +136,9 @@ function drawPlayer(){const y=floorY(P.x);x.globalAlpha=P.hidden?.35:1;
  const lean=hold>0?Math.min(1,hold/.9):0;x.save();x.translate(P.x,y);x.rotate(lean*.18*(carry?-1:1));x.fillStyle='#e8e0f0';x.fillRect(-8,-28,16,28);x.fillStyle='#f0c9a0';x.beginPath();x.arc(0,-35,8,0,7);x.fill();
  if(carry){x.fillStyle=['#ffd34e','#9ae','#f8d','#6c6','#c96'][S];x.fillRect(10,-24,12,10)}x.restore();x.globalAlpha=1;
  if(hold>0){x.strokeStyle='#ffd34e';x.lineWidth=3;x.beginPath();x.arc(P.x,y-70,11,-1.57,-1.57+6.28*Math.min(1,hold/.9));x.stroke()}}
-function face(who){x.fillStyle='#120808';x.fillRect(0,0,W,H);const cx=W/2,cy=250;
+const IMG={};['mom','bro','dog'].forEach(k=>{const i=new Image();i.src='face_'+k+'.png';IMG[k]=i});
+function faceImg(who){const k=(who&&who.type)?'dog':(who&&['bro','grandpa'].includes(who.k)?'bro':'mom');const i=IMG[k];return i&&i.complete&&i.naturalWidth?i:null}
+function face(who){x.fillStyle='#120808';x.fillRect(0,0,W,H);const im=faceImg(who);if(im){const sc=Math.max(W/im.naturalWidth,H/im.naturalHeight);const w=im.naturalWidth*sc,h=im.naturalHeight*sc;x.drawImage(im,(W-w)/2+(Math.random()-.5)*10,(H-h)/2+(Math.random()-.5)*10,w,h);return}const cx=W/2,cy=250;
  x.fillStyle=(who&&who.type)?'#6a4a2a':(who&&who.c)||'#d9b79c';x.beginPath();x.ellipse(cx,cy,230,280,0,0,7);x.fill();
  x.fillStyle='#fff';x.beginPath();x.ellipse(cx-90,cy-50,52,34,0,0,7);x.ellipse(cx+90,cy-50,52,34,0,0,7);x.fill();x.fillStyle='#000';x.beginPath();x.arc(cx-90,cy-50,13,0,7);x.arc(cx+90,cy-50,13,0,7);x.fill();
  x.fillStyle='#200';x.beginPath();x.ellipse(cx,cy+120,110,70,0,0,7);x.fill();x.fillStyle='#fff';for(let i=-4;i<5;i++)x.fillRect(cx+i*22-8,cy+66,14,22);
