@@ -61,8 +61,8 @@ function update(dt){
  // snore sound
  snoreT-=dt;if(snoreT<=0){snoreT=1.3;if((mom.state==='sleep'&&mom.snoring)||(bro.state==='sleep'&&bro.snoring))snore()}
  // dog
- if(dog.pause>0)dog.pause-=dt;else{dog.x+=dog.dir*48*dt;if(dog.x>860||dog.x<580){dog.dir*=-1;dog.pause=1.2}}
- const rel=(P.x-dog.x)*dog.dir;if(P.x>SX1-20&&rel>-10&&rel<130&&!P.hidden)caught(dog,'dog');
+ if(dog.pause>0)dog.pause-=dt;else{dog.x+=dog.dir*32*dt;if(dog.x>860||dog.x<580){dog.dir*=-1;dog.pause=2}}
+ const rel=(P.x-dog.x)*dog.dir;if(P.x>SX1-20&&rel>-10&&rel<110&&!P.hidden)caught(dog,'dog');
 }
 function person(px,py,col,sc,face){x.save();x.translate(px,py);x.scale(sc,sc);x.fillStyle=col;x.fillRect(-9,-30,18,30);x.fillStyle='#f0c9a0';x.beginPath();x.arc(0,-38,9,0,7);x.fill();x.restore()}
 function drawHouse(){
@@ -88,7 +88,7 @@ function drawChar(f,col){const p=f.x,y=floorY(p);
   if(f.snoring){x.fillStyle='#aab';x.font='bold 18px sans-serif';x.textAlign='center';x.fillText('Zzz',p,YU-44-Math.sin(t*3)*4)}
   else if(f.wp>.4){x.fillStyle='#f55';x.font='bold 26px sans-serif';x.textAlign='center';x.fillText('！',p,YU-44)}}
  else{person(p,y,col,1.2);x.fillStyle='#fff';x.fillRect(p-4,y-52,3,3);x.fillRect(p+2,y-52,3,3);x.fillStyle='#f55';x.font='bold 22px sans-serif';x.textAlign='center';x.fillText('！',p,y-72)}}
-function drawDog(){const y=YL;x.fillStyle='rgba(255,220,120,.16)';x.beginPath();x.moveTo(dog.x+dog.dir*12,y-20);x.lineTo(dog.x+dog.dir*130,y-48);x.lineTo(dog.x+dog.dir*130,y+4);x.closePath();x.fill();
+function drawDog(){const y=YL;x.fillStyle='rgba(255,220,120,.16)';x.beginPath();x.moveTo(dog.x+dog.dir*12,y-20);x.lineTo(dog.x+dog.dir*110,y-48);x.lineTo(dog.x+dog.dir*110,y+4);x.closePath();x.fill();
  x.fillStyle='#8a6a3a';x.fillRect(dog.x-16,y-24,32,14);x.beginPath();x.arc(dog.x+dog.dir*18,y-26,9,0,7);x.fill();x.fillRect(dog.x-14,y-10,5,10);x.fillRect(dog.x+8,y-10,5,10);x.fillStyle='#fff';x.fillRect(dog.x+dog.dir*21,y-29,3,3)}
 function drawPlayer(){const y=floorY(P.x);x.globalAlpha=P.hidden?.35:1;
  const lean=hold>0?Math.min(1,hold/.9):0;x.save();x.translate(P.x,y);x.rotate(lean*.18*(carry?-1:1));x.fillStyle='#e8e0f0';x.fillRect(-8,-28,16,28);x.fillStyle='#f0c9a0';x.beginPath();x.arc(0,-35,8,0,7);x.fill();
