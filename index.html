@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ぬきあしさしあし</title>
-<style>html,body{margin:0;background:#0a0a10;height:100%;overflow:hidden;font-family:sans-serif}canvas{display:block;margin:auto;max-width:100vw;max-height:100vh;touch-action:none;-webkit-user-select:none;user-select:none}</style></head><body>
-<canvas id="c" width="960" height="540"></canvas>
+<style>html,body{margin:0;background:#0a0a10;height:100%;overflow:hidden;font-family:sans-serif}canvas{display:block;margin:auto;max-width:100vw;max-height:100vh;touch-action:none;-webkit-user-select:none;user-select:none}#rot{display:none;position:fixed;inset:0;background:#0a0a10;color:#ffd34e;font:bold 22px sans-serif;align-items:center;justify-content:center;text-align:center;z-index:9;line-height:1.7}@media (orientation:portrait) and (max-width:700px){#rot{display:flex}}</style></head><body>
+<canvas id="c" width="960" height="540"></canvas><div id="rot">📱↻<br>スマホを<br>横向きにして<br>遊んでください</div>
 <script>
 const cv=document.getElementById('c'),x=cv.getContext('2d'),W=960,H=540;
 const YU=270,YL=450,YF=360;let HOMEX=70,GS=1;
@@ -194,12 +194,12 @@ function draw(){
   if(dark&&battery<=0){x.fillStyle='#fff';x.font='bold 18px sans-serif';x.textAlign='center';x.fillText('電池切れ… 足音の波紋だけが頼り',W/2,500)}
   for(const r of ripples){x.strokeStyle='rgba(180,220,255,'+Math.max(0,r.a)+')';x.lineWidth=2;x.beginPath();x.ellipse(r.x,r.y,r.r,r.r*.35,0,0,7);x.stroke()}
   if(dark)drawMon();}
- x.fillStyle='#222';x.fillRect(16,16,220,16);x.fillStyle=meter>.8?'#f55':meter>.5?'#fa3':'#5c8';x.fillRect(16,16,220*Math.min(1,meter),16);x.fillStyle='#fff';x.font='13px sans-serif';x.textAlign='left';x.fillText('足音',244,29);
+ x.fillStyle='#222';x.fillRect(16,16,220,16);x.fillStyle=meter>.8?'#f55':meter>.5?'#fa3':'#5c8';x.fillRect(16,16,220*Math.min(1,meter),16);x.fillStyle='#fff';x.font='bold 16px sans-serif';x.textAlign='left';x.fillText('足音',244,30);
  if(carry){x.fillStyle='#222';x.fillRect(16,40,220,12);x.fillStyle='#ffd34e';x.fillRect(16,40,220*Math.max(0,pud),12);x.fillStyle='#fff';x.fillText(S===3?'炭酸':STAGES[S].n,244,51)}
  if(C.lights==='dark'){x.fillStyle='#222';x.fillRect(16,60,110,10);x.fillStyle='#ffd34e';x.fillRect(16,60,110*battery,10);x.fillStyle='#fff';x.font='12px sans-serif';x.fillText('懐中電灯'+(lightsOn?'（電気つき：音が響く）':''),132,69)}
- x.fillStyle='#aaa';x.font='14px sans-serif';x.textAlign='right';x.fillText(carry?'自分の部屋へ戻れ':'目当て：'+STAGES[S].n,W-16,29);x.fillText(STAGES[S].snack,W-16,48);
+ x.fillStyle='#ddd';x.font='bold 17px sans-serif';x.textAlign='right';x.fillText(carry?'自分の部屋へ戻れ':'目当て：'+STAGES[S].n,W-16,29);x.font='15px sans-serif';x.fillText(STAGES[S].snack,W-16,50);
  if(st==='play'){x.fillStyle='rgba(255,255,255,.3)';x.font='bold 20px sans-serif';x.textAlign='left';x.fillText('◀ 左を押す',16,H-14);x.textAlign='right';x.fillText('右を押す ▶',W-16,H-14)}
- if(S===0&&st==='play'&&t>2.6&&t<22){x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,468,W,60);x.fillStyle='#fff';x.font='bold 18px sans-serif';x.textAlign='center';x.fillText('画面の右／左を押して、はなすとその方向へ一歩（←→キーも可）。長く押すほど大股',W/2,490);x.fillText('基本は忍び足。起きられたら押しっぱなしでダッシュ（速いが超うるさい）／隠れ場所・扉も使える',W/2,516)}
+ if(S===0&&st==='play'&&t>2.6&&t<22){x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,468,W,60);x.fillStyle='#fff';x.font='bold 20px sans-serif';x.textAlign='center';x.fillText('画面の右／左を押して、はなすとその方向へ一歩（←→キーも可）。長く押すほど大股',W/2,490);x.fillText('基本は忍び足。起きられたら押しっぱなしでダッシュ（速いが超うるさい）／隠れ場所・扉も使える',W/2,516)}
  if(banner>0&&st==='play'){x.fillStyle='rgba(0,0,0,'+Math.min(.85,banner)+')';x.fillRect(0,190,W,140);x.fillStyle='#fff';x.textAlign='center';x.font='bold 36px sans-serif';x.fillText('STAGE '+(S+1)+'　'+C.title,W/2,250);x.font='bold 28px sans-serif';x.fillText('今夜は'+STAGES[S].n+'…',W/2,300)}
  if(sw>0&&st==='play'){x.fillStyle='rgba(120,0,0,.8)';x.fillRect(0,430,W,50);x.fillStyle='#fff';x.font='bold 24px sans-serif';x.textAlign='center';x.fillText('部屋が入れ替わっている！',W/2,464)}
  if(st==='play'){if(flash>0){x.fillStyle='rgba(255,255,255,'+flash+')';x.fillRect(0,0,W,H)}if(danger>.55){x.fillStyle='rgba(180,0,0,'+((danger-.55)*.35*(.6+.4*Math.sin(t*9)))+')';x.fillRect(0,0,W,H)}}
@@ -210,5 +210,5 @@ function draw(){
  if(st==='over'&&over.t>=.9){x.fillStyle='rgba(0,0,0,.82)';x.fillRect(0,0,W,H);x.fillStyle='#f55';x.textAlign='center';x.font='bold 56px sans-serif';x.fillText(over.why==='item'?FAILMSG[S]:'見つかった！',W/2,240);x.fillStyle='#ffd34e';x.font='bold 28px sans-serif';x.fillText('スペースかタップでやり直し（最初から）',W/2,320)}
  if(st==='clear'){x.fillStyle='rgba(0,0,0,.8)';x.fillRect(0,0,W,H);x.fillStyle='#ffd34e';x.textAlign='center';x.font='bold 56px sans-serif';x.fillText(STAGES[S].n+'ゲット！',W/2,230);x.fillStyle='#fff';x.font='26px sans-serif';x.fillText('STAGE '+(S+1)+' クリア　'+t.toFixed(0)+'秒（ベスト '+BEST[S]+'秒）',W/2,290);x.fillStyle='#ffd34e';x.font='bold 26px sans-serif';x.fillText(S<STAGES.length-1?'スペースかタップで次のステージ':'全ステージクリア！ スペースでSTAGE 1へ',W/2,360)}
 }
-init();let last=performance.now();function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+init();let last=performance.now();function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(!(innerHeight>innerWidth&&innerWidth<700))update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 </script></body></html>
