@@ -9,7 +9,7 @@ const YU=270,YL=450,SX0=440,SX1=540,GOALX=890,HOMEX=70;
 const creakSteps=[];function newCreaks(){creakSteps.length=0;const n=10;const idx=[...Array(n).keys()].sort(()=>Math.random()-.5).slice(0,4);for(const i of idx)creakSteps.push(SX0+(SX1-SX0)*(i+.5)/n)}
 function floorY(px){if(px<=SX0)return YU;if(px>=SX1)return YL;return YU+(YL-YU)*(px-SX0)/(SX1-SX0)}
 let st='title',t=0,P,meter,carry,pud,hold,tween,mom,bro,dog,msgT,over,fx,banner;
-const hides=[{x:215,n:'カーテン'},{x:425,n:'机'},{x:700,n:'ソファ'}];
+const hides=[{x:215,n:'カーテン'},{x:425,n:'机'},{x:640,n:'ソファ'},{x:780,n:'棚'},{x:865,n:'冷蔵庫の横'}];
 function init(){newCreaks();t=0;P={x:HOMEX,still:0,hidden:false};meter=0;carry=false;pud=1;hold=0;tween=null;banner=2.4;over=null;
  mom={x:265,home:265,state:'sleep',wp:0,ph:Math.random()*6,w:.55,lo:0,hi:.6,t:0,name:'母'};
  bro={x:395,home:395,state:'sleep',wp:0,ph:Math.random()*6,w:.35,lo:.4,hi:1,t:0,name:'兄',toilet:14+Math.random()*10};
