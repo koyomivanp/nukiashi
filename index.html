@@ -15,6 +15,7 @@ const STAGES=[
  {n:'せんべい',title:'姉の部屋と掃除ロボ',goal:830,creak:5,flat:false,mon:'roomba',monSpeed:42,snack:'大股で歩くと割れる。取ると寝る人が入れ替わる',rooms:['自分の部屋','母の部屋','姉の部屋'],fam:['mom','sister'],hides:[215,640,780,865],lights:'on',clutter:[330,360,395,425],swap:true}
 ];
 let S=0,C=STAGES[0],GOALX=890;
+STAGES[0].monSpeed=60;STAGES[1].monSpeed=66;STAGES[3].monSpeed=72;STAGES[4].monSpeed=85;
 // 隠れ場所は各部屋に複数。扉は別ルート（じっとすると反対側の扉へ抜ける）
 STAGES[0].hides=[100,215,305,430,575,640,740,800,870];STAGES[0].portals=[{a:150,b:360,n:'押入れ抜け道'},{a:690,b:840,n:'ガラス戸（庭）'}];
 STAGES[1].hides=[100,215,430,575,640,730,860];STAGES[1].portals=[{a:150,b:365,n:'押入れ抜け道'},{a:680,b:830,n:'ガラス戸（庭）'}];
@@ -47,9 +48,10 @@ function fizzSnd(){noise(.2,6000,.15,'highpass')}
 let snoreT=0,hbT=0,danger=0,flash=0;
 let BEST={};try{BEST=JSON.parse(localStorage.getItem('nk_best')||'{}')}catch(e){}
 function startGame(){audio();init();st='play'}
-let hdir=1;
+let hdir=1,runT=0;
 function down(d){audio();if(st==='title'){startGame();return}if(st==='over'){if(over.t>.9)startGame();return}if(st==='clear'){S=S<STAGES.length-1?S+1:0;startGame();return}if(st==='play'&&!tween&&!P.warp){hold=.001;hdir=d||(carry?-1:1)}}
-function up(){if(st!=='play'||!hold||tween)return;const s=.15+.85*Math.min(1,hold/.9);hold=0;stepTo(s,hdir)}
+function up(){if(st!=='play'||!hold||tween)return;if(hold>.75){hold=0;return}const s=.15+.85*Math.min(1,hold/.5);hold=0;stepTo(s,hdir)}
+function arrive(){if(!carry&&P.x>=GOALX-6){carry=true;pud=1;tone(660,.2,.2,'sine');tone(880,.3,.2,'sine');flash=.55;if(C.swap&&!swapped){swapped=true;sw=2.5;const a=fam[0],b=fam[1];[a.x,b.x]=[b.x,a.x];[a.home,b.home]=[b.home,a.home]}}else if(carry&&P.x<=HOMEX+1){const tt=Math.round(t);if(!BEST[S]||tt<BEST[S])BEST[S]=tt;try{localStorage.setItem('nk_best',JSON.stringify(BEST))}catch(e){}st='clear'}}
 function spike(a){meter=Math.min(1.4,meter+a)}
 function ripple(px,s){ripples.push({x:px,y:floorY(px)-4,r:4,a:.5+s*.5,s})}
 function stepTo(s,dir){
@@ -59,7 +61,7 @@ function stepTo(s,dir){
  // 吹き抜け：フルチャージで1階へ飛び降りる
  if(C.ledge&&dir>0&&P.x>=SX0-80&&P.x<SX0+4&&s>=.97){tween={from:P.x,to:SX1+25,t:0,s,drop:1};spike(1.4);noise(.4,150,1,'lowpass');if(S===3)pud-=.5;return}
  const len=14+s*58;let nx=P.x+dir*len;nx=Math.max(HOMEX,Math.min(915,nx));if(Math.abs(nx-P.x)<1)return;
- tween={from:P.x,to:nx,t:0,s};spike(s*s*.8+.05);stepSnd(s);ripple(P.x,s);
+ tween={from:P.x,to:nx,t:0,s,d:s>.7?.18:.25};spike(s*s*.8+.05);stepSnd(s);ripple(P.x,s);
  const lo=Math.min(P.x,nx),hi=Math.max(P.x,nx);
  for(const c of creakSteps)if(c>lo&&c<=hi){spike(C.flat?.4:.55);creakSnd()}
  if(C.clutter&&hi>=C.clutter[0]-10&&lo<=C.clutter[C.clutter.length-1]+10&&s>.45){spike(.7);noise(.3,900,.6,'bandpass')}
@@ -80,8 +82,9 @@ function update(dt){
  if(st!=='play')return;
  t+=dt;banner=Math.max(0,banner-dt);
  if(hold>0&&!tween)hold+=dt;
+ if(hold>.75&&!tween&&!P.warp){const sp=(carry&&S===2)?85:150;const nx=Math.max(HOMEX,Math.min(915,P.x+hdir*sp*dt));if(nx!==P.x){const lo=Math.min(P.x,nx),hi=Math.max(P.x,nx);for(const c of creakSteps)if(c>lo&&c<=hi){spike(.55);creakSnd()}P.x=nx;P.face=hdir;spike(1.6*dt);runT-=dt;if(runT<=0){runT=.11;stepSnd(1);ripple(P.x,.8)}if(carry){if(S===0||S===3)pud-=.5*dt;if(S===4){pud=0;spike(1.4)}}arrive();if(st!=='play')return}}
  for(const r of ripples){r.r+=140*dt;r.a-=dt*.9}ripples=ripples.filter(r=>r.a>0);
- if(tween){tween.t+=dt/(tween.drop?.45:.25);const k=Math.min(1,tween.t);P.x=tween.from+(tween.to-tween.from)*k;if(k>=1){tween=null;
+ if(tween){tween.t+=dt/(tween.drop?.45:(tween.d||.25));const k=Math.min(1,tween.t);P.x=tween.from+(tween.to-tween.from)*k;if(k>=1){tween=null;
    if(!carry&&P.x>=GOALX-6){carry=true;pud=1;tone(660,.2,.2,'sine');tone(880,.3,.2,'sine');flash=.55;
     if(C.swap&&!swapped){swapped=true;sw=2.5;const a=fam[0],b=fam[1];[a.x,b.x]=[b.x,a.x];[a.home,b.home]=[b.home,a.home]}}
    else if(carry&&P.x<=HOMEX+1){const tt=Math.round(t);if(!BEST[S]||tt<BEST[S])BEST[S]=tt;try{localStorage.setItem('nk_best',JSON.stringify(BEST))}catch(e){}st='clear';return}}}
@@ -108,13 +111,15 @@ function update(dt){
   }else if(f.state==='toilet'){const tx=f.go?30:f.home;f.x+=Math.sign(tx-f.x)*70*dt;if(Math.abs(tx-f.x)<4){if(f.go){f.go=false;f.pause=2.5}else{f.state='sleep';f.toilet=t+18+Math.random()*10}}
    if(f.pause>0){f.pause-=dt;f.x=30}
    if(Math.abs(f.x-P.x)<40&&!P.hidden)caught(f,'seen')}
-  else if(f.state==='awake'){f.t+=dt;f.far=Math.abs(f.x-P.x)>300?(f.far||0)+dt:0;if(P.hidden){if(f.t>4.5)f.state='back'}else if(f.t>1.2){f.x+=Math.sign(P.x-f.x)*62*dt}if(f.far>2.5)f.state='back';if(Math.abs(f.x-P.x)<40&&!P.hidden)caught(f,'seen')}
+  else if(f.state==='awake'){f.t+=dt;f.far=Math.abs(f.x-P.x)>300?(f.far||0)+dt:0;if(P.hidden){if(f.t>4.5)f.state='back'}else if(f.t>1.2){f.x+=Math.sign(P.x-f.x)*78*dt}if(f.far>2.5)f.state='back';if(Math.abs(f.x-P.x)<40&&!P.hidden)caught(f,'seen')}
   else if(f.state==='back'){f.x+=Math.sign(f.home-f.x)*80*dt;if(Math.abs(f.home-f.x)<4){f.state='sleep';f.wp=0}}
   if(st!=='play')return;
  }
  snoreT-=dt;if(snoreT<=0){snoreT=1.3;if(ac&&fam.some(f=>f.state==='sleep'&&f.snoring))snoreSnd()}
  if(mon){
-  if(mon.pause>0)mon.pause-=dt;else{const sp=C.monSpeed*(lightsOn&&C.lights==='dark'?1.3:1);mon.x+=mon.dir*sp*dt;if(mon.x>860||mon.x<580){mon.dir*=-1;mon.pause=mon.type==='roomba'?.3:2}
+  if(mon.type==='dog'&&meter>.85&&!P.hidden&&Math.abs(P.x-mon.x)<350&&P.x>SX1-60&&!(mon.hunt>0)){mon.hunt=3;mon.pause=0;growlSnd()}
+  if(mon.hunt>0){mon.hunt-=dt;mon.dir=Math.sign(P.x-mon.x)||mon.dir}
+  if(mon.pause>0)mon.pause-=dt;else{const sp=C.monSpeed*(lightsOn&&C.lights==='dark'?1.3:1)*(mon.hunt>0?1.7:1);mon.x+=mon.dir*sp*dt;mon.x=Math.max(560,Math.min(880,mon.x));if(!(mon.hunt>0)&&(mon.x>=860||mon.x<=580)){mon.dir*=-1;mon.pause=mon.type==='roomba'?.3:1.2}
    if(mon.type==='roomba'&&Math.random()<dt*.35){mon.dir*=-1}}
   {const near=Math.abs(P.x-mon.x)<190&&P.x>SX1-20&&!P.hidden&&mon.type==='dog';if(near&&!mon.alert)growlSnd();mon.alert=near}
   if(mon.type==='dog'){const rel=(P.x-mon.x)*mon.dir;if(P.x>SX1-20&&rel>-10&&rel<110&&!P.hidden)caught(mon,'dog')}
@@ -155,9 +160,9 @@ function drawMon(){if(!mon)return;const y=YL;
  x.fillStyle='rgba(255,220,120,.16)';x.beginPath();x.moveTo(mon.x+mon.dir*12,y-20);x.lineTo(mon.x+mon.dir*110,y-48);x.lineTo(mon.x+mon.dir*110,y+4);x.closePath();x.fill();
  if(!spr('dog',mon.x,y+2,50,mon.dir<0)){x.fillStyle='#8a6a3a';x.fillRect(mon.x-16,y-24,32,14);x.beginPath();x.arc(mon.x+mon.dir*18,y-26,9,0,7);x.fill()}if(mon.alert){x.fillStyle='#f55';x.font='bold 24px sans-serif';x.textAlign='center';x.fillText('！',mon.x,y-62)}}
 function drawPlayer(){const y=floorY(P.x);if(P.warp){x.fillStyle='#ffd34e';x.font='bold 14px sans-serif';x.textAlign='center';x.fillText('扉の向こうへ…',P.x,y-44);return}if(P.hidden){x.fillStyle='#ffd34e';x.font='bold 14px sans-serif';x.textAlign='center';x.fillText('隠れ中',P.x,y-44);x.strokeStyle='rgba(255,211,78,.6)';x.lineWidth=2;x.strokeRect(P.x-16,y-38,32,38);return}x.globalAlpha=1;
- const lean=hold>0?Math.min(1,hold/.9):0;const bob=tween&&!tween.drop?-Math.abs(Math.sin(Math.min(1,tween.t)*Math.PI))*7:0;x.save();x.translate(P.x,y+bob);x.rotate(lean*.18*P.face+(tween?Math.sin(Math.min(1,tween.t)*Math.PI)*.08:0));const fl=P.face<0;if(!spr('player',0,0,64,fl)){x.fillStyle='#e8e0f0';x.fillRect(-8,-28,16,28);x.fillStyle='#f0c9a0';x.beginPath();x.arc(0,-35,8,0,7);x.fill()}
+ const lean=hold>0?Math.min(1,hold/.5):0;const bob=tween&&!tween.drop?-Math.abs(Math.sin(Math.min(1,tween.t)*Math.PI))*7:0;x.save();x.translate(P.x,y+bob);x.rotate(lean*.18*P.face+(tween?Math.sin(Math.min(1,tween.t)*Math.PI)*.08:0));const fl=P.face<0;if(!spr('player',0,0,64,fl)){x.fillStyle='#e8e0f0';x.fillRect(-8,-28,16,28);x.fillStyle='#f0c9a0';x.beginPath();x.arc(0,-35,8,0,7);x.fill()}
  if(carry){const IT=PR['it'+S];if(IT&&IT.naturalWidth){const h=26,w=h*IT.naturalWidth/IT.naturalHeight;x.drawImage(IT,fl?-34:8,-36,w,h)}else{x.fillStyle=['#ffd34e','#9ae','#f8d','#6c6','#c96'][S];x.fillRect(fl?-22:10,-30,12,10)}}x.restore();x.globalAlpha=1;
- if(hold>0){x.strokeStyle='#ffd34e';x.lineWidth=3;x.beginPath();x.arc(P.x,y-70,11,-1.57,-1.57+6.28*Math.min(1,hold/.9));x.stroke();x.fillStyle='#ffd34e';x.font='bold 18px sans-serif';x.textAlign='center';x.fillText(hdir>0?'▶':'◀',P.x+(hdir>0?24:-24),y-64)}}
+ if(hold>0){x.strokeStyle='#ffd34e';x.lineWidth=3;x.beginPath();x.arc(P.x,y-70,11,-1.57,-1.57+6.28*Math.min(1,hold/.5));x.stroke();x.fillStyle=hold>.75?'#f55':'#ffd34e';x.font='bold 18px sans-serif';x.textAlign='center';x.fillText(hdir>0?'▶':'◀',P.x+(hdir>0?24:-24),y-64);if(hold>.75)x.fillText('ダッシュ！',P.x,y-92)}}
 const SP={};['player','mom','bro','dog','roomba'].forEach(k=>{const i=new Image();i.src='spr_'+k+'.png';SP[k]=i});
 function spr(k,px,fy,h,flip,al){const i=SP[k];if(!i||!i.naturalWidth)return false;const w=h*i.naturalWidth/i.naturalHeight;x.save();x.globalAlpha=al==null?1:al;x.translate(px,fy);if(flip)x.scale(-1,1);x.drawImage(i,-w/2,-h,w,h);x.restore();return true}
 const PR={};['sleep','it0','it1','it2','it3','it4','curtain','desk','sofa','shelf','fridge'].forEach(k=>{const i=new Image();i.src=(k.startsWith('it')?'it_'+k.slice(2):k==='sleep'?'spr_sleep':'pr_'+k)+'.png';PR[k]=i});
@@ -188,13 +193,13 @@ function draw(){
  if(C.lights==='dark'){x.fillStyle='#222';x.fillRect(16,60,110,10);x.fillStyle='#ffd34e';x.fillRect(16,60,110*battery,10);x.fillStyle='#fff';x.font='12px sans-serif';x.fillText('懐中電灯'+(lightsOn?'（電気つき：音が響く）':''),132,69)}
  x.fillStyle='#aaa';x.font='14px sans-serif';x.textAlign='right';x.fillText(carry?'自分の部屋へ戻れ':'目当て：'+STAGES[S].n,W-16,29);x.fillText(STAGES[S].snack,W-16,48);
  if(st==='play'){x.fillStyle='rgba(255,255,255,.3)';x.font='bold 20px sans-serif';x.textAlign='left';x.fillText('◀ 左を押す',16,H-14);x.textAlign='right';x.fillText('右を押す ▶',W-16,H-14)}
- if(S===0&&st==='play'&&t>2.6&&t<22){x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,468,W,60);x.fillStyle='#fff';x.font='bold 18px sans-serif';x.textAlign='center';x.fillText('画面の右／左を押して、はなすとその方向へ一歩（←→キーも可）。長く押すほど大股',W/2,490);x.fillText('起きられたら隠れ場所でじっとする／扉の前でじっとして別ルートへ。足音メーターは赤くしない',W/2,516)}
+ if(S===0&&st==='play'&&t>2.6&&t<22){x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,468,W,60);x.fillStyle='#fff';x.font='bold 18px sans-serif';x.textAlign='center';x.fillText('画面の右／左を押して、はなすとその方向へ一歩（←→キーも可）。長く押すほど大股',W/2,490);x.fillText('基本は忍び足。起きられたら押しっぱなしでダッシュ（速いが超うるさい）／隠れ場所・扉も使える',W/2,516)}
  if(banner>0&&st==='play'){x.fillStyle='rgba(0,0,0,'+Math.min(.85,banner)+')';x.fillRect(0,190,W,140);x.fillStyle='#fff';x.textAlign='center';x.font='bold 36px sans-serif';x.fillText('STAGE '+(S+1)+'　'+C.title,W/2,250);x.font='bold 28px sans-serif';x.fillText('今夜は'+STAGES[S].n+'…',W/2,300)}
  if(sw>0&&st==='play'){x.fillStyle='rgba(120,0,0,.8)';x.fillRect(0,430,W,50);x.fillStyle='#fff';x.font='bold 24px sans-serif';x.textAlign='center';x.fillText('部屋が入れ替わっている！',W/2,464)}
  if(st==='play'){if(flash>0){x.fillStyle='rgba(255,255,255,'+flash+')';x.fillRect(0,0,W,H)}if(danger>.55){x.fillStyle='rgba(180,0,0,'+((danger-.55)*.35*(.6+.4*Math.sin(t*9)))+')';x.fillRect(0,0,W,H)}}
  x.restore();
  if(st==='title'){x.fillStyle='rgba(0,0,0,.78)';x.fillRect(0,0,W,H);x.fillStyle='#fff';x.textAlign='center';x.font='bold 56px sans-serif';x.fillText('ぬきあしさしあし',W/2,170);x.font='22px sans-serif';
-  x.fillText('夜中に家族を起こさず、目当てのおやつを取って部屋へ戻れ',W/2,230);x.fillText('画面の右／左を長押ししてはなす＝その方向へ一歩（←→キーも可）。大股ほど速いが音が大きい',W/2,275);x.fillText('いびきが止まったら起きかけ。隠れ場所でじっとすればやり過ごせる。扉の前でじっとすれば別ルートへ',W/2,315);x.fillText('5ステージ。おやつごとに運び方のルールが違う',W/2,355);
+  x.fillText('夜中に家族を起こさず、目当てのおやつを取って部屋へ戻れ',W/2,230);x.fillText('画面の右／左を長押ししてはなす＝その方向へ一歩（←→キーも可）。大股ほど速いが音が大きい',W/2,275);x.fillText('いびきが止まったら起きかけ。隠れる・扉で抜ける・押しっぱなしでダッシュ（大音で犬も気づく）',W/2,315);x.fillText('5ステージ。おやつごとに運び方のルールが違う',W/2,355);
   x.font='bold 26px sans-serif';x.fillStyle='#ffd34e';x.fillText('ステージを選んで始める（数字キー1〜5かタップ）',W/2,420);for(let i=0;i<5;i++){const bx=W/2+(i-2)*140-60;x.fillStyle=i===S?'#ffd34e':'#3a3050';x.fillRect(bx,444,120,64);x.fillStyle=i===S?'#000':'#fff';x.font='bold 22px sans-serif';x.fillText('STAGE '+(i+1),bx+60,470);x.font='13px sans-serif';x.fillText(BEST[i]?('ベスト '+BEST[i]+'秒'):STAGES[i].n,bx+60,494)}}
  if(st==='over'&&over.t>=.9){x.fillStyle='rgba(0,0,0,.82)';x.fillRect(0,0,W,H);x.fillStyle='#f55';x.textAlign='center';x.font='bold 56px sans-serif';x.fillText(over.why==='item'?FAILMSG[S]:'見つかった！',W/2,240);x.fillStyle='#ffd34e';x.font='bold 28px sans-serif';x.fillText('スペースかタップでやり直し（最初から）',W/2,320)}
  if(st==='clear'){x.fillStyle='rgba(0,0,0,.8)';x.fillRect(0,0,W,H);x.fillStyle='#ffd34e';x.textAlign='center';x.font='bold 56px sans-serif';x.fillText(STAGES[S].n+'ゲット！',W/2,230);x.fillStyle='#fff';x.font='26px sans-serif';x.fillText('STAGE '+(S+1)+' クリア　'+t.toFixed(0)+'秒（ベスト '+BEST[S]+'秒）',W/2,290);x.fillStyle='#ffd34e';x.font='bold 26px sans-serif';x.fillText(S<STAGES.length-1?'スペースかタップで次のステージ':'全ステージクリア！ スペースでSTAGE 1へ',W/2,360)}
