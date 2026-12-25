@@ -8,11 +8,11 @@ const cv=document.getElementById('c'),x=cv.getContext('2d'),W=960,H=540;
 const YU=270,YL=450,YF=360;let HOMEX=70,GS=1;
 // ステージごとの作り。snack＝取りに行くものの性質
 const STAGES=[
- {n:'プリン',title:'2階建ての家',goal:890,creak:4,flat:false,mon:'dog',monSpeed:32,snack:'揺らすと崩れる（大股で運ぶと崩れる）',rooms:['自分の部屋','母の部屋','兄の部屋'],fam:['mom','bro'],hides:[215,425,640,780,865],lights:'on'},
- {n:'アイス',title:'停電の夜',goal:800,creak:5,flat:false,mon:'dog',monSpeed:34,snack:'時間で溶ける。手が冷たくて歩幅がぶれる',rooms:['自分の部屋','母の部屋','兄の部屋'],fam:['mom','bro'],hides:[215,425,640,780,865],lights:'dark',breaker:300},
- {n:'ホールケーキ',title:'旅館の長い廊下',goal:900,creak:10,flat:true,mon:null,snack:'重くて大股で歩けない。大きすぎて隠れられない',rooms:['自分の部屋','母','祖父','兄','祖母'],fam:['mom','grandpa','bro','grandma'],hides:[],lights:'on'},
- {n:'炭酸ジュース',title:'吹き抜けの近道',goal:870,creak:5,flat:false,mon:'dog',monSpeed:36,snack:'歩くたび泡が立つ。止まって落ち着かせないと噴く',rooms:['自分の部屋','母の部屋','兄の部屋'],fam:['mom','bro'],hides:[215,425,640,780,865],lights:'on',ledge:true},
- {n:'せんべい',title:'姉の部屋と掃除ロボ',goal:830,creak:5,flat:false,mon:'roomba',monSpeed:42,snack:'大股で歩くと割れる。取ると寝る人が入れ替わる',rooms:['自分の部屋','母の部屋','姉の部屋'],fam:['mom','sister'],hides:[215,640,780,865],lights:'on',clutter:[330,360,395,425],swap:true}
+ {n:'プリン',title:'2階建ての家',goal:890,creak:4,flat:false,mon:'dog',monSpeed:32,snack:'揺らすと崩れる',rooms:['自分の部屋','母の部屋','兄の部屋'],fam:['mom','bro'],hides:[215,425,640,780,865],lights:'on'},
+ {n:'アイス',title:'停電の夜',goal:800,creak:5,flat:false,mon:'dog',monSpeed:34,snack:'早くしないと溶ける',rooms:['自分の部屋','母の部屋','兄の部屋'],fam:['mom','bro'],hides:[215,425,640,780,865],lights:'dark',breaker:300},
+ {n:'ホールケーキ',title:'旅館の長い廊下',goal:900,creak:10,flat:true,mon:null,snack:'重くて大股は無理',rooms:['自分の部屋','母','祖父','兄','祖母'],fam:['mom','grandpa','bro','grandma'],hides:[],lights:'on'},
+ {n:'炭酸ジュース',title:'吹き抜けの近道',goal:870,creak:5,flat:false,mon:'dog',monSpeed:36,snack:'歩くと泡が立つ。噴く前に止まれ',rooms:['自分の部屋','母の部屋','兄の部屋'],fam:['mom','bro'],hides:[215,425,640,780,865],lights:'on',ledge:true},
+ {n:'せんべい',title:'姉の部屋と掃除ロボ',goal:830,creak:5,flat:false,mon:'roomba',monSpeed:42,snack:'大股で割れる',rooms:['自分の部屋','母の部屋','姉の部屋'],fam:['mom','sister'],hides:[215,640,780,865],lights:'on',clutter:[330,360,395,425],swap:true}
 ];
 let S=0,C=STAGES[0],GOALX=890;
 STAGES[0].monSpeed=60;STAGES[1].monSpeed=66;STAGES[3].monSpeed=72;STAGES[4].monSpeed=85;
@@ -148,7 +148,7 @@ function drawHouse(){
  for(const q of C.stairs){x.fillStyle=pat('floor','#2b2236');x.beginPath();x.moveTo(q.x0,q.ya+8);x.lineTo(q.x1,q.yb+8);x.lineTo(q.x1,q.yb+20);x.lineTo(q.x0,q.ya+20);x.fill();for(let i=0;i<10;i++){const sx=q.x0+(q.x1-q.x0)*(i+.5)/10;x.fillStyle='#3a2e48';x.fillRect(sx-4,floorY(sx)+4,8,3)}}
  if(C.flat){for(const lb of C.labels){x.fillStyle=pat('shoji','#241d30');x.fillRect(lb.x-62,200,124,YF-200);x.fillStyle='rgba(0,0,12,.45)';x.fillRect(lb.x-62,200,124,YF-200);x.fillStyle='#3a2e48';x.fillRect(lb.x-60,YF-80,4,80)}}
  x.font='14px sans-serif';x.textAlign='center';x.fillStyle='#8a7fa0';for(const lb of C.labels)x.fillText(lb.t,lb.x,C.flat?225:floorY(lb.x)-145);
- if(C.ledge){const l=C.ledge,fy=floorY(l.x1);x.strokeStyle='#ffd34e';x.setLineDash([6,5]);x.beginPath();x.moveTo(l.x0,fy-6);x.lineTo(l.x1,fy-6);x.stroke();x.setLineDash([]);x.fillStyle='#ffd34e';x.font='13px sans-serif';x.textAlign='left';x.fillText('ここでフルチャージ＝飛び降り（近道・大音）',l.x0,fy-18)}
+ if(C.ledge){const l=C.ledge,fy=floorY(l.x1);x.strokeStyle='#ffd34e';x.setLineDash([6,5]);x.beginPath();x.moveTo(l.x0,fy-6);x.lineTo(l.x1,fy-6);x.stroke();x.setLineDash([]);x.fillStyle='#ffd34e';x.font='13px sans-serif';x.textAlign='left';x.fillText('長押しで飛び降り',l.x0,fy-18)}
  if(C.clutter)for(const cx of C.clutter){x.fillStyle='#8a4a8a';x.fillRect(cx-7,floorY(cx)-14,14,14)}
  {let iu=0,il=0;for(const h of C.hides){const up=floorY(h)<maxY-5;let k;if(C.flat)k='shelf';else if(up){k=['curtain','desk','shelf'][iu++%3]}else{k=['sofa','shelf','desk'][il++%3]}const hh={curtain:70,desk:52,sofa:40,shelf:66}[k];if(!prop(k,h,floorY(h)+2,C.flat?74:hh,h%2===0)){x.fillStyle='#3a2a48';x.fillRect(h-14,floorY(h)-34,28,34)}}}
  for(const pt of (C.portals||[])){for(const px of [pt.a,pt.b]){const fy=floorY(px);x.fillStyle='#6a4a20';x.fillRect(px-12,fy-46,24,46);x.fillStyle='#2a1a08';x.fillRect(px-9,fy-43,18,43);x.fillStyle='#ffd34e';x.fillRect(px+4,fy-22,3,4);x.font='11px sans-serif';x.textAlign='center';x.fillStyle='#d8c090';x.fillText('扉',px,fy-50);if(!P.warp&&!tween&&hold<=0&&Math.abs(P.x-px)<16&&P.still>.1&&!P.pl){x.strokeStyle='#ffd34e';x.lineWidth=3;x.beginPath();x.arc(px,fy-64,9,-1.57,-1.57+6.28*Math.min(1,P.still/.5));x.stroke()}}}
@@ -201,16 +201,16 @@ function draw(){
  if(C.lights==='dark'){x.fillStyle='#222';x.fillRect(16,60,110,10);x.fillStyle='#ffd34e';x.fillRect(16,60,110*battery,10);x.fillStyle='#fff';x.font='12px sans-serif';x.fillText('懐中電灯'+(lightsOn?'（電気つき：音が響く）':''),132,69)}
  x.fillStyle='#ddd';x.font='bold 17px sans-serif';x.textAlign='right';x.fillText(carry?'自分の部屋へ戻れ':'目当て：'+STAGES[S].n,W-16,29);x.font='15px sans-serif';x.fillText(STAGES[S].snack,W-16,50);
  if(st==='play'&&!PROMO){x.fillStyle='rgba(255,255,255,.3)';x.font='bold 20px sans-serif';x.textAlign='left';x.fillText('◀ 左を押す',16,H-14);x.textAlign='right';x.fillText('右を押す ▶',W-16,H-14)}
- if(S===0&&st==='play'&&t>2.6&&t<22&&!PROMO){x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,468,W,60);x.fillStyle='#fff';x.font='bold 20px sans-serif';x.textAlign='center';x.fillText('画面の右／左を押して、はなすとその方向へ一歩（←→キーも可）。長く押すほど大股',W/2,490);x.fillText('基本は忍び足。起きられたら押しっぱなしでダッシュ（速いが超うるさい）／隠れ場所・扉も使える',W/2,516)}
+ if(S===0&&st==='play'&&t>2.6&&t<22&&!PROMO){x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,440,W,40);x.fillStyle='#fff';x.font='bold 20px sans-serif';x.textAlign='center';x.fillText('長く押すほど大股。起きたら、押しっぱなしで逃げろ',W/2,467)}
  if(banner>0&&st==='play'){x.fillStyle='rgba(0,0,0,'+Math.min(.85,banner)+')';x.fillRect(0,190,W,140);x.fillStyle='#fff';x.textAlign='center';x.font='bold 36px sans-serif';x.fillText('STAGE '+(S+1)+'　'+C.title,W/2,250);x.font='bold 28px sans-serif';x.fillText('今夜は'+STAGES[S].n+'…',W/2,300)}
  if(sw>0&&st==='play'){x.fillStyle='rgba(120,0,0,.8)';x.fillRect(0,430,W,50);x.fillStyle='#fff';x.font='bold 24px sans-serif';x.textAlign='center';x.fillText('部屋が入れ替わっている！',W/2,464)}
  if(st==='play'){if(flash>0){x.fillStyle='rgba(255,255,255,'+flash+')';x.fillRect(0,0,W,H)}if(danger>.55){x.fillStyle='rgba(180,0,0,'+((danger-.55)*.35*(.6+.4*Math.sin(t*9)))+')';x.fillRect(0,0,W,H)}}
  x.restore();
  if(st==='title'){x.fillStyle='rgba(0,0,0,.78)';x.fillRect(0,0,W,H);x.fillStyle='#fff';x.textAlign='center';x.font='bold 56px sans-serif';x.fillText('ぬきあしさしあし',W/2,170);x.font='22px sans-serif';
-  x.fillText('夜中に家族を起こさず、目当てのおやつを取って部屋へ戻れ',W/2,230);x.fillText('画面の右／左を長押ししてはなす＝その方向へ一歩（←→キーも可）。大股ほど速いが音が大きい',W/2,275);x.fillText('いびきが止まったら起きかけ。隠れる・扉で抜ける・押しっぱなしでダッシュ（大音で犬も気づく）',W/2,315);x.fillText('5ステージ。おやつごとに運び方のルールが違う',W/2,355);
-  x.font='bold 26px sans-serif';x.fillStyle='#ffd34e';x.fillText('ステージを選んで始める（数字キー1〜5かタップ）',W/2,420);for(let i=0;i<5;i++){const bx=W/2+(i-2)*140-60;x.fillStyle=i===S?'#ffd34e':'#3a3050';x.fillRect(bx,444,120,64);x.fillStyle=i===S?'#000':'#fff';x.font='bold 22px sans-serif';x.fillText('STAGE '+(i+1),bx+60,470);x.font='13px sans-serif';x.fillText(BEST[i]?('ベスト '+BEST[i]+'秒'):STAGES[i].n,bx+60,494)}}
- if(st==='over'&&over.t>=.9){x.fillStyle='rgba(0,0,0,.82)';x.fillRect(0,0,W,H);x.fillStyle='#f55';x.textAlign='center';x.font='bold 56px sans-serif';x.fillText(over.why==='item'?FAILMSG[S]:'見つかった！',W/2,240);x.fillStyle='#ffd34e';x.font='bold 28px sans-serif';x.fillText('スペースかタップでやり直し（最初から）',W/2,320)}
- if(st==='clear'){x.fillStyle='rgba(0,0,0,.8)';x.fillRect(0,0,W,H);x.fillStyle='#ffd34e';x.textAlign='center';x.font='bold 56px sans-serif';x.fillText(STAGES[S].n+'ゲット！',W/2,230);x.fillStyle='#fff';x.font='26px sans-serif';x.fillText('STAGE '+(S+1)+' クリア　'+t.toFixed(0)+'秒（ベスト '+BEST[S]+'秒）',W/2,290);x.fillStyle='#ffd34e';x.font='bold 26px sans-serif';x.fillText(S<STAGES.length-1?'スペースかタップで次のステージ':'全ステージクリア！ スペースでSTAGE 1へ',W/2,360)}
+  x.fillText('家族を起こさず、おやつを部屋へ',W/2,250);x.fillText('右か左を長押しして、はなすと一歩。長いほど大股',W/2,300);
+  x.font='bold 26px sans-serif';x.fillStyle='#ffd34e';x.fillText('どの夜にする？',W/2,420);for(let i=0;i<5;i++){const bx=W/2+(i-2)*140-60;x.fillStyle=i===S?'#ffd34e':'#3a3050';x.fillRect(bx,444,120,64);x.fillStyle=i===S?'#000':'#fff';x.font='bold 22px sans-serif';x.fillText('STAGE '+(i+1),bx+60,470);x.font='13px sans-serif';x.fillText(BEST[i]?('ベスト '+BEST[i]+'秒'):STAGES[i].n,bx+60,494)}}
+ if(st==='over'&&over.t>=.9){x.fillStyle='rgba(0,0,0,.82)';x.fillRect(0,0,W,H);x.fillStyle='#f55';x.textAlign='center';x.font='bold 56px sans-serif';x.fillText(over.why==='item'?FAILMSG[S]:'見つかった！',W/2,240);x.fillStyle='#ffd34e';x.font='bold 28px sans-serif';x.fillText('タップでもう一回',W/2,320)}
+ if(st==='clear'){x.fillStyle='rgba(0,0,0,.8)';x.fillRect(0,0,W,H);x.fillStyle='#ffd34e';x.textAlign='center';x.font='bold 56px sans-serif';x.fillText(STAGES[S].n+'ゲット！',W/2,230);x.fillStyle='#fff';x.font='26px sans-serif';x.fillText('STAGE '+(S+1)+' クリア　'+t.toFixed(0)+'秒（ベスト '+BEST[S]+'秒）',W/2,290);x.fillStyle='#ffd34e';x.font='bold 26px sans-serif';x.fillText(S<STAGES.length-1?'タップで次の夜へ':'5つの夜を生きのびた',W/2,360)}
 }
 init();let last=performance.now();function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(!(innerHeight>innerWidth&&innerWidth<700))update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 </script></body></html>
